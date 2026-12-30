@@ -1,6 +1,9 @@
 package seq
 
-import "github.com/Jack4Code/nand2go/hw/gate"
+import (
+	"github.com/Jack4Code/nand2go/hw/arith"
+	"github.com/Jack4Code/nand2go/hw/gate"
+)
 
 // DFF outputs what its input was one clock cycle ago.
 type DFF struct {
@@ -47,3 +50,19 @@ func (r *Register) Out() gate.Word {
 	}
 	return out
 }
+
+// PC holds the address of the current instruction.
+type PC struct {
+	reg Register
+}
+
+func (p *PC) Tick(in gate.Word, load, inc, reset bool) {
+	next := p.reg.Out()
+	next = gate.Mux16(next, arith.Inc16(next), inc)
+	next = gate.Mux16(next, in, load)
+	next = gate.Mux16(next, gate.Word{}, reset)
+	p.reg.Tick(next, true)
+}
+
+func (p *PC) Tock()          { p.reg.Tock() }
+func (p *PC) Out() gate.Word { return p.reg.Out() }
