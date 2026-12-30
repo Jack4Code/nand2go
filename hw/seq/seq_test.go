@@ -41,3 +41,15 @@ func TestRegister(t *testing.T) {
 		r.CheckWord(t, "out", reg.Out())
 	})
 }
+
+func TestPC(t *testing.T) {
+	var pc PC
+	hacktest.Run(t, "3/a/PC.cmp", func(t *testing.T, r hacktest.Row) {
+		if r.IsTick(t) {
+			pc.Tick(r.Word(t, "in"), r.Bit(t, "load"), r.Bit(t, "inc"), r.Bit(t, "reset"))
+		} else {
+			pc.Tock()
+		}
+		r.CheckWord(t, "out", pc.Out())
+	})
+}
